@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Kasir Sederhana</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: white;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        nav button {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        nav button:hover {
+            background-color: #f0f0f0;
+        }
+        
+        nav button.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        
+        th:hover {
+            background-color: #e9ecef;
+        }
+        
+        th.sorted-asc::after {
+            content: " ?";
+            font-size: 12px;
+            color: var(--primary);
+        }
+        
+        th.sorted-desc::after {
+            content: " ?";
+            font-size: 12px;
+            color: var(--primary);
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .grosir-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .grosir-item input {
+            flex: 1;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-options select, .filter-options input {
+            flex: 1;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-total {
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 15px;
+            text-align: right;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .print-area {
+            padding: 20px;
+            background-color: white;
+            border: 1px solid #ddd;
+        }
+        
+        .info-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .info-box h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .sort-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .sort-options button {
+            background-color: #e9ecef;
+            color: #495057;
+            border: 1px solid #ced4da;
+        }
+        
+        .sort-options button.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .export-import-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .export-import-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .suggestion-item {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .suggestion-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-area, .print-area * {
+                visibility: visible;
+            }
+            .print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="header-toko">Aplikasi Kasir Sederhana</h1>
+        </header>
+        
+        <nav>
+            <button class="nav-btn active" data-tab="stok">Stok Barang</button>
+            <button class="nav-btn" data-tab="pelanggan">Pelanggan</button>
+            <button class="nav-btn" data-tab="penjualan">Penjualan</button>
+            <button class="nav-btn" data-tab="laporan">Laporan</button>
+            <button class="nav-btn" data-tab="pengaturan">Pengaturan</button>
+        </nav>
+        
+        <!-- Tab Stok Barang -->
+        <div id="stok" class="tab-content active">
+            <h2>Stok Barang</h2>
+            
+            <div class="info-box">
+                <h3>Total Nilai Stok</h3>
+                <p id="total-nilai-stok">Rp 0</p>
+            </div>
+            
+            <div class="sort-options">
+                <button id="sort-nama-asc" class="active">Urutkan A-Z</button>
+                <button id="sort-nama-desc">Urutkan Z-A</button>
+                <button id="sort-stok-asc">Stok Terendah</button>
+                <button id="sort-stok-desc">Stok Tertinggi</button>
+            </div>
+            
+            <form id="form-stok">
+                <div class="form-group">
+                    <label for="nama-barang">Nama Barang</label>
+                    <input type="text" id="nama-barang" required>
+                </div>
+                <div class="form-group">
+                    <label for="harga-ecer">Harga Ecer</label>
+                    <input type="number" id="harga-ecer" required>
+                </div>
+                <div class="form-group">
+                    <label for="harga-modal">Harga Modal</label>
+                    <input type="number" id="harga-modal" required>
+                </div>
+                <div class="form-group">
+                    <label for="stok-awal">Stok Awal</label>
+                    <input type="number" id="stok-awal" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Harga Grosir</label>
+                    <div id="grosir-container">
+                        <div class="grosir-item">
+                            <input type="number" placeholder="Minimal jumlah" class="grosir-min">
+                            <input type="number" placeholder="Maksimal jumlah" class="grosir-max">
+                            <input type="number" placeholder="Harga grosir" class="grosir-harga">
+                        </div>
+                    </div>
+                    <button type="button" id="tambah-grosir" class="btn-secondary">Tambah Grosir</button>
+                </div>
+                
+                <button type="submit" class="btn-primary">Simpan Barang</button>
+            </form>
+            
+            <table id="tabel-stok">
+                <thead>
+                    <tr>
+                        <th data-sort="nama" data-order="asc">Nama Barang</th>
+                        <th data-sort="hargaEcer">Harga Ecer</th>
+                        <th data-sort="hargaModal">Harga Modal</th>
+                        <th data-sort="stok">Stok</th>
+                        <th data-sort="nilaiStok">Nilai Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="body-stok">
+                    <!-- Data stok akan dimasukkan di sini -->
+                </tbody>
+            </table>
+            
+            <!-- Export/Import Section for Stok -->
+            <div class="export-import-section">
+                <h3>Export/Import Data Stok</h3>
+                <div class="export-import-buttons">
+                    <button id="export-stok" class="btn-primary">Export Stok (JSON)</button>
+                    <button id="export-stok-csv" class="btn-primary">Export Stok (CSV)</button>
+                    <div class="file-input-wrapper">
+                        <button class="btn-secondary">Import Stok</button>
+                        <input type="file" id="import-stok" accept=".json,.csv">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab Pelanggan -->
+        <div id="pelanggan" class="tab-content">
+            <h2>Data Pelanggan</h2>
+            <form id="form-pelanggan">
+                <div class="form-group">
+                    <label for="nama-pelanggan">Nama Pelanggan</label>
+                    <input type="text" id="nama-pelanggan" required>
+                </div>
+                <div class="form-group">
+                    <label for="alamat-pelanggan">Alamat</label>
+                    <input type="text" id="alamat-pelanggan" required>
+                </div>
+                <div class="form-group">
+                    <label for="hp-pelanggan">Nomor HP</label>
+                    <input type="text" id="hp-pelanggan" required>
+                </div>
+                <button type="submit" class="btn-primary">Simpan Pelanggan</button>
+            </form>
+            
+            <table id="tabel-pelanggan">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Alamat</th>
+                        <th>Nomor HP</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="body-pelanggan">
+                    <!-- Data pelanggan akan dimasukkan di sini -->
+                </tbody>
+            </table>
+            
+            <!-- Export/Import Section for Pelanggan -->
+            <div class="export-import-section">
+                <h3>Export/Import Data Pelanggan</h3>
+                <div class="export-import-buttons">
+                    <button id="export-pelanggan" class="btn-primary">Export Pelanggan (JSON)</button>
+                    <button id="export-pelanggan-csv" class="btn-primary">Export Pelanggan (CSV)</button>
+                    <div class="file-input-wrapper">
+                        <button class="btn-secondary">Import Pelanggan</button>
+                        <input type="file" id="import-pelanggan" accept=".json,.csv">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab Penjualan -->
+        <div id="penjualan" class="tab-content">
+            <h2>Penjualan</h2>
+            <form id="form-penjualan">
+                <div class="form-group">
+                    <label for="pelanggan-penjualan">Nama Pelanggan</label>
+                    <input type="text" id="pelanggan-penjualan" placeholder="Ketik atau klik untuk memilih pelanggan" required>
+                    <div id="suggestions-pelanggan" class="suggestions hidden"></div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="button" id="tambah-barang" class="btn-secondary">Tambah Barang</button>
+                </div>
+                
+                <div id="keranjang-penjualan">
+                    <!-- Daftar barang yang akan dibeli -->
+                </div>
+                
+                <div class="cart-total" id="total-penjualan">Total: Rp 0</div>
+                
+                <button type="submit" class="btn-primary">Simpan Penjualan</button>
+                <button type="button" id="print-nota" class="btn-warning">Print Nota</button>
+                <button type="button" id="simpan-pdf" class="btn-secondary">Simpan PDF</button>
+            </form>
+            
+            <table id="tabel-penjualan">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Pelanggan</th>
+                        <th>Total</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="body-penjualan">
+                    <!-- Data penjualan akan dimasukkan di sini -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Tab Laporan -->
+        <div id="laporan" class="tab-content">
+            <h2>Laporan Laba</h2>
+            
+            <div class="filter-options">
+                <select id="filter-laporan">
+                    <option value="hari">Harian</option>
+                    <option value="bulan">Bulanan</option>
+                    <option value="custom">Custom</option>
+                </select>
+                
+                <input type="date" id="tanggal-awal">
+                <input type="date" id="tanggal-akhir" class="hidden">
+                
+                <button id="filter-laporan-btn" class="btn-primary">Filter</button>
+            </div>
+            
+            <table id="tabel-laporan">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Penjualan</th>
+                        <th>Modal</th>
+                        <th>Laba</th>
+                    </tr>
+                </thead>
+                <tbody id="body-laporan">
+                    <!-- Data laporan akan dimasukkan di sini -->
+                </tbody>
+            </table>
+            
+            <div class="cart-total">
+                <div>Total Penjualan: <span id="total-penjualan-laporan">Rp 0</span></div>
+                <div>Total Modal: <span id="total-modal-laporan">Rp 0</span></div>
+                <div>Total Laba: <span id="total-laba-laporan">Rp 0</span></div>
+            </div>
+            
+            <!-- Export/Import Section for Laporan -->
+            <div class="export-import-section">
+                <h3>Export/Import Data Laporan</h3>
+                <div class="export-import-buttons">
+                    <button id="export-laporan" class="btn-primary">Export Laporan (JSON)</button>
+                    <button id="export-laporan-csv" class="btn-primary">Export Laporan (CSV)</button>
+                    <div class="file-input-wrapper">
+                        <button class="btn-secondary">Import Laporan</button>
+                        <input type="file" id="import-laporan" accept=".json,.csv">
+                    </div>
+                    <button id="export-semua-data" class="btn-warning">Export Semua Data</button>
+                    <div class="file-input-wrapper">
+                        <button class="btn-warning">Import Semua Data</button>
+                        <input type="file" id="import-semua-data" accept=".json">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab Pengaturan -->
+        <div id="pengaturan" class="tab-content">
+            <h2>Pengaturan Toko</h2>
+            <form id="form-pengaturan">
+                <div class="form-group">
+                    <label for="nama-toko">Nama Toko</label>
+                    <input type="text" id="nama-toko" required>
+                </div>
+                <div class="form-group">
+                    <label for="alamat-toko">Alamat Toko</label>
+                    <textarea id="alamat-toko" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="telepon-toko">Nomor Telepon</label>
+                    <input type="text" id="telepon-toko" required>
+                </div>
+                <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal untuk input barang -->
+    <div id="modal-barang" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Tambah Barang ke Penjualan</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="pilih-barang">Pilih Barang</label>
+                <input type="text" id="pilih-barang" placeholder="Ketik nama barang atau pilih dari daftar">
+                <div id="suggestions-barang" class="suggestions hidden"></div>
+            </div>
+            <div class="form-group">
+                <label for="jumlah-beli">Jumlah Beli</label>
+                <input type="number" id="jumlah-beli" min="1" value="1">
+            </div>
+            <div class="form-group">
+                <label for="harga-jual">Harga Jual (bisa diubah)</label>
+                <input type="number" id="harga-jual">
+            </div>
+            <button id="tambah-ke-keranjang" class="btn-primary">Tambah ke Keranjang</button>
+        </div>
+    </div>
+    
+    <!-- Area untuk print nota -->
+    <div id="print-area" class="print-area hidden">
+        <div id="nota-header">
+            <h2 id="nota-nama-toko">Nama Toko</h2>
+            <p id="nota-alamat-toko">Alamat Toko</p>
+            <p id="nota-telepon-toko">Telepon: -</p>
+            <hr>
+        </div>
+        <div id="nota-content">
+            <!-- Konten nota akan dimasukkan di sini -->
+        </div>
+    </div>
+
+    <script>
+        // Data aplikasi
+        let dataStok = JSON.parse(localStorage.getItem('dataStok')) || [];
+        let dataPelanggan = JSON.parse(localStorage.getItem('dataPelanggan')) || [];
+        let dataPenjualan = JSON.parse(localStorage.getItem('dataPenjualan')) || [];
+        let pengaturanToko = JSON.parse(localStorage.getItem('pengaturanToko')) || {
+            namaToko: "Toko Saya",
+            alamatToko: "Jl. Contoh No. 123",
+            teleponToko: "08123456789"
+        };
+        
+        // Variabel untuk pengurutan
+        let currentSortField = 'nama';
+        let currentSortOrder = 'asc';
+        
+        // Variabel untuk edit penjualan
+        let penjualanSedangDiedit = null;
+        
+        // Variabel untuk barang yang dipilih
+        let barangTerpilih = null;
+        
+        // Elemen DOM
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const formStok = document.getElementById('form-stok');
+        const formPelanggan = document.getElementById('form-pelanggan');
+        const formPenjualan = document.getElementById('form-penjualan');
+        const formPengaturan = document.getElementById('form-pengaturan');
+        const tambahGrosirBtn = document.getElementById('tambah-grosir');
+        const grosirContainer = document.getElementById('grosir-container');
+        const bodyStok = document.getElementById('body-stok');
+        const bodyPelanggan = document.getElementById('body-pelanggan');
+        const bodyPenjualan = document.getElementById('body-penjualan');
+        const bodyLaporan = document.getElementById('body-laporan');
+        const modalBarang = document.getElementById('modal-barang');
+        const closeModal = document.querySelector('.close');
+        const tambahBarangBtn = document.getElementById('tambah-barang');
+        const pilihBarang = document.getElementById('pilih-barang');
+        const jumlahBeli = document.getElementById('jumlah-beli');
+        const hargaJual = document.getElementById('harga-jual');
+        const tambahKeKeranjangBtn = document.getElementById('tambah-ke-keranjang');
+        const keranjangPenjualan = document.getElementById('keranjang-penjualan');
+        const totalPenjualan = document.getElementById('total-penjualan');
+        const printNotaBtn = document.getElementById('print-nota');
+        const simpanPdfBtn = document.getElementById('simpan-pdf');
+        const printArea = document.getElementById('print-area');
+        const notaContent = document.getElementById('nota-content');
+        const filterLaporan = document.getElementById('filter-laporan');
+        const tanggalAwal = document.getElementById('tanggal-awal');
+        const tanggalAkhir = document.getElementById('tanggal-akhir');
+        const filterLaporanBtn = document.getElementById('filter-laporan-btn');
+        const totalPenjualanLaporan = document.getElementById('total-penjualan-laporan');
+        const totalModalLaporan = document.getElementById('total-modal-laporan');
+        const totalLabaLaporan = document.getElementById('total-laba-laporan');
+        const pelangganPenjualan = document.getElementById('pelanggan-penjualan');
+        const suggestionsPelanggan = document.getElementById('suggestions-pelanggan');
+        const suggestionsBarang = document.getElementById('suggestions-barang');
+        const totalNilaiStok = document.getElementById('total-nilai-stok');
+        const namaTokoInput = document.getElementById('nama-toko');
+        const alamatTokoInput = document.getElementById('alamat-toko');
+        const teleponTokoInput = document.getElementById('telepon-toko');
+        const headerToko = document.getElementById('header-toko');
+        const notaNamaToko = document.getElementById('nota-nama-toko');
+        const notaAlamatToko = document.getElementById('nota-alamat-toko');
+        const notaTeleponToko = document.getElementById('nota-telepon-toko');
+        
+        // Tombol pengurutan
+        const sortNamaAsc = document.getElementById('sort-nama-asc');
+        const sortNamaDesc = document.getElementById('sort-nama-desc');
+        const sortStokAsc = document.getElementById('sort-stok-asc');
+        const sortStokDesc = document.getElementById('sort-stok-desc');
+        
+        // Tombol export/import
+        const exportStokBtn = document.getElementById('export-stok');
+        const exportStokCsvBtn = document.getElementById('export-stok-csv');
+        const importStokInput = document.getElementById('import-stok');
+        const exportPelangganBtn = document.getElementById('export-pelanggan');
+        const exportPelangganCsvBtn = document.getElementById('export-pelanggan-csv');
+        const importPelangganInput = document.getElementById('import-pelanggan');
+        const exportLaporanBtn = document.getElementById('export-laporan');
+        const exportLaporanCsvBtn = document.getElementById('export-laporan-csv');
+        const importLaporanInput = document.getElementById('import-laporan');
+        const exportSemuaDataBtn = document.getElementById('export-semua-data');
+        const importSemuaDataInput = document.getElementById('import-semua-data');
+        
+        // Inisialisasi tanggal
+        const today = new Date().toISOString().split('T')[0];
+        tanggalAwal.value = today;
+        
+        // Fungsi untuk beralih tab
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                navBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(tab => tab.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                
+                // Refresh data jika diperlukan
+                if (tabId === 'penjualan') {
+                    refreshSuggestionsPelanggan();
+                } else if (tabId === 'stok') {
+                    hitungTotalNilaiStok();
+                }
+            });
+        });
+        
+        // Fungsi untuk menambah input grosir
+        tambahGrosirBtn.addEventListener('click', () => {
+            const newGrosirItem = document.createElement('div');
+            newGrosirItem.className = 'grosir-item';
+            newGrosirItem.innerHTML = `
+                <input type="number" placeholder="Minimal jumlah" class="grosir-min">
+                <input type="number" placeholder="Maksimal jumlah" class="grosir-max">
+                <input type="number" placeholder="Harga grosir" class="grosir-harga">
+                <button type="button" class="btn-danger hapus-grosir">Hapus</button>
+            `;
+            grosirContainer.appendChild(newGrosirItem);
+            
+            // Tambahkan event listener untuk tombol hapus
+            newGrosirItem.querySelector('.hapus-grosir').addEventListener('click', function() {
+                this.parentElement.remove();
+            });
+        });
+        
+        // Event listener untuk form stok
+        formStok.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const namaBarang = document.getElementById('nama-barang').value;
+            const hargaEcer = parseInt(document.getElementById('harga-ecer').value);
+            const hargaModal = parseInt(document.getElementById('harga-modal').value);
+            const stokAwal = parseInt(document.getElementById('stok-awal').value);
+            
+            // Ambil data grosir
+            const grosirItems = [];
+            const grosirElements = document.querySelectorAll('.grosir-item');
+            grosirElements.forEach(item => {
+                const min = parseInt(item.querySelector('.grosir-min').value) || 0;
+                const max = parseInt(item.querySelector('.grosir-max').value) || 0;
+                const harga = parseInt(item.querySelector('.grosir-harga').value) || 0;
+                
+                if (min > 0 && max > 0 && harga > 0) {
+                    grosirItems.push({ min, max, harga });
+                }
+            });
+            
+            // Simpan data stok
+            const newStok = {
+                id: Date.now(),
+                nama: namaBarang,
+                hargaEcer,
+                hargaModal,
+                stok: stokAwal,
+                grosir: grosirItems
+            };
+            
+            dataStok.push(newStok);
+            localStorage.setItem('dataStok', JSON.stringify(dataStok));
+            
+            // Reset form
+            this.reset();
+            grosirContainer.innerHTML = '<div class="grosir-item"><input type="number" placeholder="Minimal jumlah" class="grosir-min"><input type="number" placeholder="Maksimal jumlah" class="grosir-max"><input type="number" placeholder="Harga grosir" class="grosir-harga"></div>';
+            
+            // Refresh tabel stok
+            refreshTabelStok();
+            hitungTotalNilaiStok();
+        });
+        
+        // Event listener untuk form pelanggan
+        formPelanggan.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const namaPelanggan = document.getElementById('nama-pelanggan').value;
+            const alamatPelanggan = document.getElementById('alamat-pelanggan').value;
+            const hpPelanggan = document.getElementById('hp-pelanggan').value;
+            
+            // Simpan data pelanggan
+            const newPelanggan = {
+                id: Date.now(),
+                nama: namaPelanggan,
+                alamat: alamatPelanggan,
+                hp: hpPelanggan
+            };
+            
+            dataPelanggan.push(newPelanggan);
+            localStorage.setItem('dataPelanggan', JSON.stringify(dataPelanggan));
+            
+            // Reset form
+            this.reset();
+            
+            // Refresh tabel pelanggan
+            refreshTabelPelanggan();
+        });
+        
+        // Event listener untuk form penjualan
+        formPenjualan.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const namaPelanggan = document.getElementById('pelanggan-penjualan').value;
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            
+            if (cartItems.length === 0) {
+                alert('Keranjang belanja kosong!');
+                return;
+            }
+            
+            // Hitung total penjualan
+            let total = 0;
+            let totalModal = 0;
+            
+            cartItems.forEach(item => {
+                total += item.subtotal;
+                
+                // Cari barang untuk mendapatkan harga modal
+                const barang = dataStok.find(b => b.id === item.barangId);
+                if (barang) {
+                    totalModal += barang.hargaModal * item.jumlah;
+                }
+            });
+            
+            // Jika sedang edit penjualan
+            if (penjualanSedangDiedit) {
+                // Hapus penjualan lama
+                dataPenjualan = dataPenjualan.filter(p => p.id !== penjualanSedangDiedit.id);
+                
+                // Simpan data penjualan yang baru
+                const updatedPenjualan = {
+                    ...penjualanSedangDiedit,
+                    pelanggan: namaPelanggan,
+                    items: [...cartItems],
+                    total,
+                    totalModal,
+                    laba: total - totalModal,
+                    tanggal: new Date().toISOString() // Update tanggal edit
+                };
+                
+                dataPenjualan.push(updatedPenjualan);
+                localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+                
+                // Reset status edit
+                penjualanSedangDiedit = null;
+                document.querySelector('.btn-primary').textContent = 'Simpan Penjualan';
+            } else {
+                // Simpan data penjualan baru
+                const newPenjualan = {
+                    id: Date.now(),
+                    tanggal: new Date().toISOString(),
+                    pelanggan: namaPelanggan,
+                    items: [...cartItems],
+                    total,
+                    totalModal,
+                    laba: total - totalModal
+                };
+                
+                dataPenjualan.push(newPenjualan);
+                localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+            }
+            
+            // Update stok barang (hanya untuk penjualan baru)
+            if (!penjualanSedangDiedit) {
+                cartItems.forEach(item => {
+                    const barangIndex = dataStok.findIndex(b => b.id === item.barangId);
+                    if (barangIndex !== -1) {
+                        dataStok[barangIndex].stok -= item.jumlah;
+                    }
+                });
+                
+                localStorage.setItem('dataStok', JSON.stringify(dataStok));
+            }
+            
+            // Reset form dan keranjang
+            this.reset();
+            localStorage.removeItem('cartItems');
+            keranjangPenjualan.innerHTML = '';
+            totalPenjualan.textContent = 'Total: Rp 0';
+            
+            // Refresh tabel
+            refreshTabelPenjualan();
+            refreshTabelStok();
+            hitungTotalNilaiStok();
+            
+            alert('Penjualan berhasil disimpan!');
+        });
+        
+        // Event listener untuk form pengaturan
+        formPengaturan.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const namaToko = document.getElementById('nama-toko').value;
+            const alamatToko = document.getElementById('alamat-toko').value;
+            const teleponToko = document.getElementById('telepon-toko').value;
+            
+            // Simpan pengaturan toko
+            pengaturanToko = {
+                namaToko,
+                alamatToko,
+                teleponToko
+            };
+            
+            localStorage.setItem('pengaturanToko', JSON.stringify(pengaturanToko));
+            
+            // Update tampilan
+            updateTampilanToko();
+            
+            alert('Pengaturan toko berhasil disimpan!');
+        });
+        
+        // Event listener untuk modal barang
+        tambahBarangBtn.addEventListener('click', () => {
+            modalBarang.style.display = 'flex';
+            pilihBarang.value = '';
+            barangTerpilih = null;
+            jumlahBeli.value = 1;
+            hargaJual.value = '';
+            refreshSuggestionsBarang();
+        });
+        
+        closeModal.addEventListener('click', () => {
+            modalBarang.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === modalBarang) {
+                modalBarang.style.display = 'none';
+            }
+        });
+        
+        // Event listener untuk pencarian barang
+        pilihBarang.addEventListener('input', function() {
+            refreshSuggestionsBarang();
+            
+            // Reset barang terpilih jika input diubah
+            if (barangTerpilih && barangTerpilih.nama !== this.value) {
+                barangTerpilih = null;
+                hargaJual.value = '';
+            }
+        });
+        
+        // Event listener untuk menambah barang ke keranjang
+        tambahKeKeranjangBtn.addEventListener('click', () => {
+            const namaBarang = pilihBarang.value;
+            const jumlah = parseInt(jumlahBeli.value);
+            const harga = parseInt(hargaJual.value);
+            
+            if (!namaBarang || jumlah <= 0 || harga <= 0) {
+                alert('Mohon lengkapi data barang!');
+                return;
+            }
+            
+            // Jika barang tidak dipilih dari daftar, cari di data stok
+            if (!barangTerpilih) {
+                const barang = dataStok.find(b => b.nama.toLowerCase() === namaBarang.toLowerCase());
+                if (!barang) {
+                    alert('Barang tidak ditemukan! Pastikan nama barang sudah benar atau tambahkan ke stok terlebih dahulu.');
+                    return;
+                }
+                barangTerpilih = barang;
+            }
+            
+            // Jika sedang edit penjualan, periksa stok dengan mempertimbangkan stok yang sudah dikembalikan
+            let stokTersedia = barangTerpilih.stok;
+            if (penjualanSedangDiedit) {
+                // Cari item lama di penjualan yang sedang diedit
+                const itemLama = penjualanSedangDiedit.items.find(item => item.barangId === barangTerpilih.id);
+                if (itemLama) {
+                    // Stok tersedia = stok saat ini + jumlah dari penjualan lama (karena belum dikurangi)
+                    stokTersedia += itemLama.jumlah;
+                }
+            }
+            
+            if (stokTersedia < jumlah) {
+                alert(`Stok tidak cukup! Stok tersedia: ${stokTersedia}`);
+                return;
+            }
+            
+            // Hitung subtotal
+            const subtotal = harga * jumlah;
+            
+            // Tambahkan ke keranjang
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            
+            // Cek apakah barang sudah ada di keranjang
+            const existingItemIndex = cartItems.findIndex(item => item.barangId === barangTerpilih.id);
+            if (existingItemIndex !== -1) {
+                // Update item yang sudah ada
+                cartItems[existingItemIndex].jumlah = jumlah;
+                cartItems[existingItemIndex].harga = harga;
+                cartItems[existingItemIndex].subtotal = subtotal;
+            } else {
+                // Tambah item baru
+                cartItems.push({
+                    barangId: barangTerpilih.id,
+                    namaBarang: barangTerpilih.nama,
+                    jumlah,
+                    harga,
+                    subtotal
+                });
+            }
+            
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            
+            // Refresh keranjang
+            refreshKeranjang();
+            
+            // Tutup modal
+            modalBarang.style.display = 'none';
+            
+            // Reset form modal
+            pilihBarang.value = '';
+            barangTerpilih = null;
+            jumlahBeli.value = 1;
+            hargaJual.value = '';
+        });
+        
+        // Event listener untuk print nota
+        printNotaBtn.addEventListener('click', () => {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const namaPelanggan = document.getElementById('pelanggan-penjualan').value;
+            
+            if (cartItems.length === 0) {
+                alert('Keranjang belanja kosong!');
+                return;
+            }
+            
+            // Hitung total
+            let total = 0;
+            cartItems.forEach(item => {
+                total += item.subtotal;
+            });
+            
+            // Buat konten nota
+            let notaHTML = `
+                <p><strong>Pelanggan:</strong> ${namaPelanggan || 'Umum'}</p>
+                <p><strong>Tanggal:</strong> ${new Date().toLocaleString()}</p>
+                <hr>
+                <table style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Barang</th>
+                            <th>Jumlah</th>
+                            <th>Harga</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            cartItems.forEach(item => {
+                notaHTML += `
+                    <tr>
+                        <td>${item.namaBarang}</td>
+                        <td>${item.jumlah}</td>
+                        <td>Rp ${item.harga.toLocaleString()}</td>
+                        <td>Rp ${item.subtotal.toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+            
+            notaHTML += `
+                    </tbody>
+                </table>
+                <hr>
+                <p style="text-align: right; font-weight: bold;">Total: Rp ${total.toLocaleString()}</p>
+                <br>
+                <p style="text-align: center;">Terima kasih atas kunjungan Anda!</p>
+            `;
+            
+            notaContent.innerHTML = notaHTML;
+            printArea.classList.remove('hidden');
+            
+            // Print
+            window.print();
+            
+            printArea.classList.add('hidden');
+        });
+        
+        // Event listener untuk simpan PDF (simulasi)
+        simpanPdfBtn.addEventListener('click', () => {
+            alert('Fitur Simpan PDF akan mengunduh nota dalam format PDF. (Fitur ini memerlukan library eksternal seperti jsPDF)');
+            // Di sini biasanya akan menggunakan library seperti jsPDF untuk membuat PDF
+        });
+        
+        // Event listener untuk filter laporan
+        filterLaporan.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                tanggalAkhir.classList.remove('hidden');
+            } else {
+                tanggalAkhir.classList.add('hidden');
+            }
+        });
+        
+        filterLaporanBtn.addEventListener('click', () => {
+            refreshLaporan();
+        });
+        
+        // Event listener untuk pencarian pelanggan
+        pelangganPenjualan.addEventListener('input', function() {
+            refreshSuggestionsPelanggan();
+        });
+        
+        // Event listener untuk pengurutan
+        sortNamaAsc.addEventListener('click', () => {
+            setActiveSortButton(sortNamaAsc);
+            sortDataStok('nama', 'asc');
+        });
+        
+        sortNamaDesc.addEventListener('click', () => {
+            setActiveSortButton(sortNamaDesc);
+            sortDataStok('nama', 'desc');
+        });
+        
+        sortStokAsc.addEventListener('click', () => {
+            setActiveSortButton(sortStokAsc);
+            sortDataStok('stok', 'asc');
+        });
+        
+        sortStokDesc.addEventListener('click', () => {
+            setActiveSortButton(sortStokDesc);
+            sortDataStok('stok', 'desc');
+        });
+        
+        // Event listener untuk pengurutan dengan klik header tabel
+        document.querySelectorAll('#tabel-stok th[data-sort]').forEach(th => {
+            th.addEventListener('click', function() {
+                const field = this.getAttribute('data-sort');
+                let order = 'asc';
+                
+                if (this.classList.contains('sorted-asc')) {
+                    order = 'desc';
+                } else if (this.classList.contains('sorted-desc')) {
+                    order = 'asc';
+                }
+                
+                sortDataStok(field, order);
+                
+                // Update tombol aktif
+                if (field === 'nama') {
+                    if (order === 'asc') {
+                        setActiveSortButton(sortNamaAsc);
+                    } else {
+                        setActiveSortButton(sortNamaDesc);
+                    }
+                } else if (field === 'stok') {
+                    if (order === 'asc') {
+                        setActiveSortButton(sortStokAsc);
+                    } else {
+                        setActiveSortButton(sortStokDesc);
+                    }
+                }
+            });
+        });
+        
+        // Event listener untuk export/import
+        exportStokBtn.addEventListener('click', exportStok);
+        exportStokCsvBtn.addEventListener('click', exportStokCsv);
+        importStokInput.addEventListener('change', importStok);
+        
+        exportPelangganBtn.addEventListener('click', exportPelanggan);
+        exportPelangganCsvBtn.addEventListener('click', exportPelangganCsv);
+        importPelangganInput.addEventListener('change', importPelanggan);
+        
+        exportLaporanBtn.addEventListener('click', exportLaporan);
+        exportLaporanCsvBtn.addEventListener('click', exportLaporanCsv);
+        importLaporanInput.addEventListener('change', importLaporan);
+        
+        exportSemuaDataBtn.addEventListener('click', exportSemuaData);
+        importSemuaDataInput.addEventListener('change', importSemuaData);
+        
+        // Fungsi untuk refresh suggestions barang
+        function refreshSuggestionsBarang() {
+            const query = pilihBarang.value.toLowerCase();
+            suggestionsBarang.innerHTML = '';
+            
+            if (query.length === 0) {
+                suggestionsBarang.classList.add('hidden');
+                return;
+            }
+            
+            const filteredBarang = dataStok.filter(b => 
+                b.nama.toLowerCase().includes(query) && b.stok > 0
+            );
+            
+            if (filteredBarang.length > 0) {
+                suggestionsBarang.classList.remove('hidden');
+                
+                filteredBarang.forEach(barang => {
+                    const suggestion = document.createElement('div');
+                    suggestion.className = 'suggestion-item';
+                    suggestion.textContent = `${barang.nama} (Stok: ${barang.stok}, Harga: Rp ${barang.hargaEcer.toLocaleString()})`;
+                    
+                    suggestion.addEventListener('click', function() {
+                        pilihBarang.value = barang.nama;
+                        barangTerpilih = barang;
+                        
+                        // Tentukan harga berdasarkan jumlah
+                        const jumlah = parseInt(jumlahBeli.value) || 1;
+                        let harga = barang.hargaEcer;
+                        
+                        // Cek apakah ada harga grosir yang sesuai
+                        if (barang.grosir && barang.grosir.length > 0) {
+                            for (const grosir of barang.grosir) {
+                                if (jumlah >= grosir.min && jumlah <= grosir.max) {
+                                    harga = grosir.harga;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        hargaJual.value = harga;
+                        suggestionsBarang.classList.add('hidden');
+                    });
+                    
+                    suggestionsBarang.appendChild(suggestion);
+                });
+            } else {
+                suggestionsBarang.classList.add('hidden');
+            }
+        }
+        
+        // Event listener untuk mengubah harga saat jumlah berubah
+        jumlahBeli.addEventListener('input', function() {
+            if (barangTerpilih) {
+                const jumlah = parseInt(this.value) || 1;
+                let harga = barangTerpilih.hargaEcer;
+                
+                // Cek apakah ada harga grosir yang sesuai
+                if (barangTerpilih.grosir && barangTerpilih.grosir.length > 0) {
+                    for (const grosir of barangTerpilih.grosir) {
+                        if (jumlah >= grosir.min && jumlah <= grosir.max) {
+                            harga = grosir.harga;
+                            break;
+                        }
+                    }
+                }
+                
+                hargaJual.value = harga;
+            }
+        });
+        
+        // Fungsi untuk refresh suggestions pelanggan
+        function refreshSuggestionsPelanggan() {
+            const query = pelangganPenjualan.value.toLowerCase();
+            suggestionsPelanggan.innerHTML = '';
+            
+            if (query.length === 0) {
+                suggestionsPelanggan.classList.add('hidden');
+                return;
+            }
+            
+            const filteredPelanggan = dataPelanggan.filter(p => 
+                p.nama.toLowerCase().includes(query) || 
+                p.alamat.toLowerCase().includes(query) ||
+                p.hp.includes(query)
+            );
+            
+            if (filteredPelanggan.length > 0) {
+                suggestionsPelanggan.classList.remove('hidden');
+                
+                filteredPelanggan.forEach(pelanggan => {
+                    const suggestion = document.createElement('div');
+                    suggestion.className = 'suggestion-item';
+                    suggestion.textContent = `${pelanggan.nama} - ${pelanggan.alamat} - ${pelanggan.hp}`;
+                    
+                    suggestion.addEventListener('click', function() {
+                        pelangganPenjualan.value = pelanggan.nama;
+                        suggestionsPelanggan.classList.add('hidden');
+                    });
+                    
+                    suggestionsPelanggan.appendChild(suggestion);
+                });
+            } else {
+                suggestionsPelanggan.classList.add('hidden');
+            }
+        }
+        
+        // Fungsi untuk mengatur tombol pengurutan aktif
+        function setActiveSortButton(activeButton) {
+            document.querySelectorAll('.sort-options button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            activeButton.classList.add('active');
+        }
+        
+        // Fungsi untuk mengurutkan data stok
+        function sortDataStok(field, order) {
+            currentSortField = field;
+            currentSortOrder = order;
+            
+            dataStok.sort((a, b) => {
+                let valueA, valueB;
+                
+                if (field === 'nama') {
+                    valueA = a.nama.toLowerCase();
+                    valueB = b.nama.toLowerCase();
+                } else if (field === 'hargaEcer') {
+                    valueA = a.hargaEcer;
+                    valueB = b.hargaEcer;
+                } else if (field === 'hargaModal') {
+                    valueA = a.hargaModal;
+                    valueB = b.hargaModal;
+                } else if (field === 'stok') {
+                    valueA = a.stok;
+                    valueB = b.stok;
+                } else if (field === 'nilaiStok') {
+                    valueA = a.hargaModal * a.stok;
+                    valueB = b.hargaModal * b.stok;
+                }
+                
+                if (order === 'asc') {
+                    if (valueA < valueB) return -1;
+                    if (valueA > valueB) return 1;
+                    return 0;
+                } else {
+                    if (valueA > valueB) return -1;
+                    if (valueA < valueB) return 1;
+                    return 0;
+                }
+            });
+            
+            // Simpan data yang sudah diurutkan
+            localStorage.setItem('dataStok', JSON.stringify(dataStok));
+            
+            // Refresh tabel
+            refreshTabelStok();
+            
+            // Update indikator pengurutan di header
+            updateSortIndicators(field, order);
+        }
+        
+        // Fungsi untuk memperbarui indikator pengurutan di header tabel
+        function updateSortIndicators(field, order) {
+            // Hapus semua indikator
+            document.querySelectorAll('#tabel-stok th').forEach(th => {
+                th.classList.remove('sorted-asc', 'sorted-desc');
+            });
+            
+            // Tambahkan indikator ke kolom yang aktif
+            const activeTh = document.querySelector(`#tabel-stok th[data-sort="${field}"]`);
+            if (activeTh) {
+                activeTh.classList.add(order === 'asc' ? 'sorted-asc' : 'sorted-desc');
+            }
+        }
+        
+        // Fungsi untuk refresh tabel stok
+        function refreshTabelStok() {
+            bodyStok.innerHTML = '';
+            
+            dataStok.forEach(barang => {
+                const nilaiStok = barang.hargaModal * barang.stok;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${barang.nama}</td>
+                    <td>Rp ${barang.hargaEcer.toLocaleString()}</td>
+                    <td>Rp ${barang.hargaModal.toLocaleString()}</td>
+                    <td>${barang.stok}</td>
+                    <td>Rp ${nilaiStok.toLocaleString()}</td>
+                    <td class="action-buttons">
+                        <button class="btn-warning edit-stok" data-id="${barang.id}">Edit</button>
+                        <button class="btn-danger hapus-stok" data-id="${barang.id}">Hapus</button>
+                    </td>
+                `;
+                
+                bodyStok.appendChild(row);
+            });
+            
+            // Tambahkan event listener untuk tombol edit dan hapus
+            document.querySelectorAll('.edit-stok').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    editStok(id);
+                });
+            });
+            
+            document.querySelectorAll('.hapus-stok').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    hapusStok(id);
+                });
+            });
+        }
+        
+        // Fungsi untuk refresh tabel pelanggan
+        function refreshTabelPelanggan() {
+            bodyPelanggan.innerHTML = '';
+            
+            dataPelanggan.forEach(pelanggan => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${pelanggan.nama}</td>
+                    <td>${pelanggan.alamat}</td>
+                    <td>${pelanggan.hp}</td>
+                    <td class="action-buttons">
+                        <button class="btn-warning edit-pelanggan" data-id="${pelanggan.id}">Edit</button>
+                        <button class="btn-danger hapus-pelanggan" data-id="${pelanggan.id}">Hapus</button>
+                    </td>
+                `;
+                
+                bodyPelanggan.appendChild(row);
+            });
+            
+            // Tambahkan event listener untuk tombol edit dan hapus
+            document.querySelectorAll('.edit-pelanggan').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    editPelanggan(id);
+                });
+            });
+            
+            document.querySelectorAll('.hapus-pelanggan').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    hapusPelanggan(id);
+                });
+            });
+        }
+        
+        // Fungsi untuk refresh tabel penjualan
+        function refreshTabelPenjualan() {
+            bodyPenjualan.innerHTML = '';
+            
+            dataPenjualan.forEach(penjualan => {
+                const tanggal = new Date(penjualan.tanggal).toLocaleDateString('id-ID');
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${tanggal}</td>
+                    <td>${penjualan.pelanggan}</td>
+                    <td>Rp ${penjualan.total.toLocaleString()}</td>
+                    <td class="action-buttons">
+                        <button class="btn-warning edit-penjualan" data-id="${penjualan.id}">Edit</button>
+                        <button class="btn-danger hapus-penjualan" data-id="${penjualan.id}">Hapus</button>
+                    </td>
+                `;
+                
+                bodyPenjualan.appendChild(row);
+            });
+            
+            // Tambahkan event listener untuk tombol edit dan hapus
+            document.querySelectorAll('.edit-penjualan').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    editPenjualan(id);
+                });
+            });
+            
+            document.querySelectorAll('.hapus-penjualan').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    hapusPenjualan(id);
+                });
+            });
+        }
+        
+        // Fungsi untuk refresh keranjang penjualan
+        function refreshKeranjang() {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            keranjangPenjualan.innerHTML = '';
+            
+            let total = 0;
+            
+            cartItems.forEach((item, index) => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div>
+                        <strong>${item.namaBarang}</strong><br>
+                        ${item.jumlah} x Rp ${item.harga.toLocaleString()}
+                    </div>
+                    <div>
+                        <strong>Rp ${item.subtotal.toLocaleString()}</strong>
+                        <div class="action-buttons">
+                            <button class="btn-warning edit-cart-item" data-index="${index}">Edit</button>
+                            <button class="btn-danger hapus-cart-item" data-index="${index}">Hapus</button>
+                        </div>
+                    </div>
+                `;
+                
+                keranjangPenjualan.appendChild(cartItem);
+                total += item.subtotal;
+            });
+            
+            totalPenjualan.textContent = `Total: Rp ${total.toLocaleString()}`;
+            
+            // Tambahkan event listener untuk tombol edit dan hapus di keranjang
+            document.querySelectorAll('.edit-cart-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    editCartItem(index);
+                });
+            });
+            
+            document.querySelectorAll('.hapus-cart-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    hapusCartItem(index);
+                });
+            });
+        }
+        
+        // Fungsi untuk refresh laporan
+        function refreshLaporan() {
+            bodyLaporan.innerHTML = '';
+            
+            const filterType = filterLaporan.value;
+            const tglAwal = new Date(tanggalAwal.value);
+            let tglAkhir = new Date(tanggalAwal.value);
+            
+            if (filterType === 'bulan') {
+                tglAkhir = new Date(tglAwal.getFullYear(), tglAwal.getMonth() + 1, 0);
+            } else if (filterType === 'custom') {
+                tglAkhir = new Date(tanggalAkhir.value);
+            } else {
+                // Harian
+                tglAkhir = new Date(tglAwal);
+                tglAkhir.setDate(tglAkhir.getDate() + 1);
+            }
+            
+            let totalPenjualan = 0;
+            let totalModal = 0;
+            let totalLaba = 0;
+            
+            // Filter data penjualan berdasarkan tanggal
+            const filteredPenjualan = dataPenjualan.filter(penjualan => {
+                const tanggalPenjualan = new Date(penjualan.tanggal);
+                return tanggalPenjualan >= tglAwal && tanggalPenjualan < tglAkhir;
+            });
+            
+            // Tampilkan data laporan
+            filteredPenjualan.forEach(penjualan => {
+                const tanggal = new Date(penjualan.tanggal).toLocaleDateString('id-ID');
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${tanggal}</td>
+                    <td>Rp ${penjualan.total.toLocaleString()}</td>
+                    <td>Rp ${penjualan.totalModal.toLocaleString()}</td>
+                    <td>Rp ${penjualan.laba.toLocaleString()}</td>
+                `;
+                
+                bodyLaporan.appendChild(row);
+                
+                totalPenjualan += penjualan.total;
+                totalModal += penjualan.totalModal;
+                totalLaba += penjualan.laba;
+            });
+            
+            // Update total
+            totalPenjualanLaporan.textContent = `Rp ${totalPenjualan.toLocaleString()}`;
+            totalModalLaporan.textContent = `Rp ${totalModal.toLocaleString()}`;
+            totalLabaLaporan.textContent = `Rp ${totalLaba.toLocaleString()}`;
+        }
+        
+        // Fungsi untuk menghitung total nilai stok
+        function hitungTotalNilaiStok() {
+            let total = 0;
+            
+            dataStok.forEach(barang => {
+                total += barang.hargaModal * barang.stok;
+            });
+            
+            totalNilaiStok.textContent = `Rp ${total.toLocaleString()}`;
+        }
+        
+        // Fungsi untuk update tampilan toko
+        function updateTampilanToko() {
+            headerToko.textContent = pengaturanToko.namaToko;
+            notaNamaToko.textContent = pengaturanToko.namaToko;
+            notaAlamatToko.textContent = pengaturanToko.alamatToko;
+            notaTeleponToko.textContent = `Telepon: ${pengaturanToko.teleponToko}`;
+            
+            // Isi form pengaturan
+            namaTokoInput.value = pengaturanToko.namaToko;
+            alamatTokoInput.value = pengaturanToko.alamatToko;
+            teleponTokoInput.value = pengaturanToko.teleponToko;
+        }
+        
+        // Fungsi untuk edit stok
+        function editStok(id) {
+            const barang = dataStok.find(b => b.id === id);
+            if (!barang) return;
+            
+            document.getElementById('nama-barang').value = barang.nama;
+            document.getElementById('harga-ecer').value = barang.hargaEcer;
+            document.getElementById('harga-modal').value = barang.hargaModal;
+            document.getElementById('stok-awal').value = barang.stok;
+            
+            // Isi data grosir
+            grosirContainer.innerHTML = '';
+            if (barang.grosir && barang.grosir.length > 0) {
+                barang.grosir.forEach(grosir => {
+                    const newGrosirItem = document.createElement('div');
+                    newGrosirItem.className = 'grosir-item';
+                    newGrosirItem.innerHTML = `
+                        <input type="number" placeholder="Minimal jumlah" class="grosir-min" value="${grosir.min}">
+                        <input type="number" placeholder="Maksimal jumlah" class="grosir-max" value="${grosir.max}">
+                        <input type="number" placeholder="Harga grosir" class="grosir-harga" value="${grosir.harga}">
+                        <button type="button" class="btn-danger hapus-grosir">Hapus</button>
+                    `;
+                    grosirContainer.appendChild(newGrosirItem);
+                    
+                    // Tambahkan event listener untuk tombol hapus
+                    newGrosirItem.querySelector('.hapus-grosir').addEventListener('click', function() {
+                        this.parentElement.remove();
+                    });
+                });
+            } else {
+                grosirContainer.innerHTML = '<div class="grosir-item"><input type="number" placeholder="Minimal jumlah" class="grosir-min"><input type="number" placeholder="Maksimal jumlah" class="grosir-max"><input type="number" placeholder="Harga grosir" class="grosir-harga"></div>';
+            }
+            
+            // Hapus barang lama
+            hapusStok(id, false);
+            
+            // Scroll ke form
+            document.querySelector('.nav-btn[data-tab="stok"]').click();
+            document.getElementById('form-stok').scrollIntoView();
+        }
+        
+        // Fungsi untuk hapus stok
+        function hapusStok(id, confirm = true) {
+            if (confirm && !window.confirm('Apakah Anda yakin ingin menghapus barang ini?')) {
+                return;
+            }
+            
+            dataStok = dataStok.filter(b => b.id !== id);
+            localStorage.setItem('dataStok', JSON.stringify(dataStok));
+            refreshTabelStok();
+            hitungTotalNilaiStok();
+        }
+        
+        // Fungsi untuk edit pelanggan
+        function editPelanggan(id) {
+            const pelanggan = dataPelanggan.find(p => p.id === id);
+            if (!pelanggan) return;
+            
+            document.getElementById('nama-pelanggan').value = pelanggan.nama;
+            document.getElementById('alamat-pelanggan').value = pelanggan.alamat;
+            document.getElementById('hp-pelanggan').value = pelanggan.hp;
+            
+            // Hapus pelanggan lama
+            hapusPelanggan(id, false);
+            
+            // Scroll ke form
+            document.querySelector('.nav-btn[data-tab="pelanggan"]').click();
+            document.getElementById('form-pelanggan').scrollIntoView();
+        }
+        
+        // Fungsi untuk hapus pelanggan
+        function hapusPelanggan(id, confirm = true) {
+            if (confirm && !window.confirm('Apakah Anda yakin ingin menghapus pelanggan ini?')) {
+                return;
+            }
+            
+            dataPelanggan = dataPelanggan.filter(p => p.id !== id);
+            localStorage.setItem('dataPelanggan', JSON.stringify(dataPelanggan));
+            refreshTabelPelanggan();
+        }
+        
+        // FUNGSI EDIT PENJUALAN YANG DIPERBAIKI
+        function editPenjualan(id) {
+            const penjualan = dataPenjualan.find(p => p.id === id);
+            if (!penjualan) return;
+            
+            // Set status sedang edit
+            penjualanSedangDiedit = penjualan;
+            
+            // Isi form penjualan
+            document.getElementById('pelanggan-penjualan').value = penjualan.pelanggan;
+            
+            // Isi keranjang dengan data penjualan yang akan diedit
+            localStorage.setItem('cartItems', JSON.stringify(penjualan.items));
+            refreshKeranjang();
+            
+            // KEMBALIKAN STOK BARANG YANG SEBELUMNYA DIKURANGI
+            // Karena kita akan mengedit penjualan, stok harus dikembalikan dulu
+            penjualan.items.forEach(item => {
+                const barangIndex = dataStok.findIndex(b => b.id === item.barangId);
+                if (barangIndex !== -1) {
+                    dataStok[barangIndex].stok += item.jumlah;
+                }
+            });
+            
+            localStorage.setItem('dataStok', JSON.stringify(dataStok));
+            
+            // Hapus penjualan lama dari data (akan disimpan kembali setelah edit)
+            dataPenjualan = dataPenjualan.filter(p => p.id !== id);
+            localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+            
+            // Ubah teks tombol menjadi "Update Penjualan"
+            document.querySelector('.btn-primary').textContent = 'Update Penjualan';
+            
+            // Scroll ke form
+            document.querySelector('.nav-btn[data-tab="penjualan"]').click();
+            document.getElementById('form-penjualan').scrollIntoView();
+            
+            // Refresh tabel stok untuk menampilkan stok yang sudah dikembalikan
+            refreshTabelStok();
+            hitungTotalNilaiStok();
+        }
+        
+        // FUNGSI HAPUS PENJUALAN YANG DIPERBAIKI
+        function hapusPenjualan(id, confirm = true) {
+            if (confirm && !window.confirm('Apakah Anda yakin ingin menghapus penjualan ini?')) {
+                return;
+            }
+            
+            // Kembalikan stok barang
+            const penjualan = dataPenjualan.find(p => p.id === id);
+            if (penjualan) {
+                penjualan.items.forEach(item => {
+                    const barangIndex = dataStok.findIndex(b => b.id === item.barangId);
+                    if (barangIndex !== -1) {
+                        dataStok[barangIndex].stok += item.jumlah;
+                    }
+                });
+                
+                localStorage.setItem('dataStok', JSON.stringify(dataStok));
+                refreshTabelStok();
+                hitungTotalNilaiStok();
+            }
+            
+            dataPenjualan = dataPenjualan.filter(p => p.id !== id);
+            localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+            refreshTabelPenjualan();
+        }
+        
+        // Fungsi untuk edit item di keranjang
+        function editCartItem(index) {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const item = cartItems[index];
+            
+            if (!item) return;
+            
+            // Hapus item dari keranjang
+            cartItems.splice(index, 1);
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            refreshKeranjang();
+            
+            // Isi modal dengan data item
+            pilihBarang.value = item.namaBarang;
+            
+            // Cari barang di data stok
+            const barang = dataStok.find(b => b.id === item.barangId);
+            if (barang) {
+                barangTerpilih = barang;
+            }
+            
+            jumlahBeli.value = item.jumlah;
+            hargaJual.value = item.harga;
+            
+            // Buka modal
+            modalBarang.style.display = 'flex';
+        }
+        
+        // Fungsi untuk hapus item dari keranjang
+        function hapusCartItem(index) {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            cartItems.splice(index, 1);
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            refreshKeranjang();
+        }
+        
+        // FUNGSI-FUNGSI EXPORT/IMPORT
+        function exportStok() {
+            const data = JSON.stringify(dataStok, null, 2);
+            downloadFile(data, 'stok-barang.json', 'application/json');
+        }
+        
+        function exportStokCsv() {
+            let csv = 'Nama,Harga Ecer,Harga Modal,Stok\n';
+            
+            dataStok.forEach(barang => {
+                csv += `"${barang.nama}",${barang.hargaEcer},${barang.hargaModal},${barang.stok}\n`;
+            });
+            
+            downloadFile(csv, 'stok-barang.csv', 'text/csv');
+        }
+        
+        function importStok(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let importedData;
+                    
+                    if (file.name.endsWith('.json')) {
+                        importedData = JSON.parse(e.target.result);
+                    } else if (file.name.endsWith('.csv')) {
+                        importedData = parseCsvToStok(e.target.result);
+                    } else {
+                        alert('Format file tidak didukung. Gunakan file JSON atau CSV.');
+                        return;
+                    }
+                    
+                    if (Array.isArray(importedData)) {
+                        // Validasi data
+                        const isValid = importedData.every(item => 
+                            item.nama && 
+                            typeof item.hargaEcer === 'number' && 
+                            typeof item.hargaModal === 'number' && 
+                            typeof item.stok === 'number'
+                        );
+                        
+                        if (isValid) {
+                            // Tambahkan ID jika tidak ada
+                            importedData.forEach(item => {
+                                if (!item.id) {
+                                    item.id = Date.now() + Math.floor(Math.random() * 1000);
+                                }
+                            });
+                            
+                            dataStok = importedData;
+                            localStorage.setItem('dataStok', JSON.stringify(dataStok));
+                            refreshTabelStok();
+                            hitungTotalNilaiStok();
+                            alert('Data stok berhasil diimpor!');
+                        } else {
+                            alert('Format data tidak valid. Pastikan file berisi data stok yang benar.');
+                        }
+                    } else {
+                        alert('Format data tidak valid. Pastikan file berisi array data stok.');
+                    }
+                } catch (error) {
+                    alert('Terjadi kesalahan saat mengimpor data: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input file
+        }
+        
+        function exportPelanggan() {
+            const data = JSON.stringify(dataPelanggan, null, 2);
+            downloadFile(data, 'data-pelanggan.json', 'application/json');
+        }
+        
+        function exportPelangganCsv() {
+            let csv = 'Nama,Alamat,HP\n';
+            
+            dataPelanggan.forEach(pelanggan => {
+                csv += `"${pelanggan.nama}","${pelanggan.alamat}","${pelanggan.hp}"\n`;
+            });
+            
+            downloadFile(csv, 'data-pelanggan.csv', 'text/csv');
+        }
+        
+        function importPelanggan(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let importedData;
+                    
+                    if (file.name.endsWith('.json')) {
+                        importedData = JSON.parse(e.target.result);
+                    } else if (file.name.endsWith('.csv')) {
+                        importedData = parseCsvToPelanggan(e.target.result);
+                    } else {
+                        alert('Format file tidak didukung. Gunakan file JSON atau CSV.');
+                        return;
+                    }
+                    
+                    if (Array.isArray(importedData)) {
+                        // Validasi data
+                        const isValid = importedData.every(item => 
+                            item.nama && 
+                            item.alamat && 
+                            item.hp
+                        );
+                        
+                        if (isValid) {
+                            // Tambahkan ID jika tidak ada
+                            importedData.forEach(item => {
+                                if (!item.id) {
+                                    item.id = Date.now() + Math.floor(Math.random() * 1000);
+                                }
+                            });
+                            
+                            dataPelanggan = importedData;
+                            localStorage.setItem('dataPelanggan', JSON.stringify(dataPelanggan));
+                            refreshTabelPelanggan();
+                            alert('Data pelanggan berhasil diimpor!');
+                        } else {
+                            alert('Format data tidak valid. Pastikan file berisi data pelanggan yang benar.');
+                        }
+                    } else {
+                        alert('Format data tidak valid. Pastikan file berisi array data pelanggan.');
+                    }
+                } catch (error) {
+                    alert('Terjadi kesalahan saat mengimpor data: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input file
+        }
+        
+        function exportLaporan() {
+            const data = JSON.stringify(dataPenjualan, null, 2);
+            downloadFile(data, 'laporan-penjualan.json', 'application/json');
+        }
+        
+        function exportLaporanCsv() {
+            let csv = 'Tanggal,Pelanggan,Total,Modal,Laba\n';
+            
+            dataPenjualan.forEach(penjualan => {
+                const tanggal = new Date(penjualan.tanggal).toLocaleDateString('id-ID');
+                csv += `"${tanggal}","${penjualan.pelanggan}",${penjualan.total},${penjualan.totalModal},${penjualan.laba}\n`;
+            });
+            
+            downloadFile(csv, 'laporan-penjualan.csv', 'text/csv');
+        }
+        
+        function importLaporan(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let importedData;
+                    
+                    if (file.name.endsWith('.json')) {
+                        importedData = JSON.parse(e.target.result);
+                    } else if (file.name.endsWith('.csv')) {
+                        importedData = parseCsvToLaporan(e.target.result);
+                    } else {
+                        alert('Format file tidak didukung. Gunakan file JSON atau CSV.');
+                        return;
+                    }
+                    
+                    if (Array.isArray(importedData)) {
+                        // Validasi data
+                        const isValid = importedData.every(item => 
+                            item.tanggal && 
+                            item.pelanggan && 
+                            typeof item.total === 'number' && 
+                            typeof item.totalModal === 'number' && 
+                            typeof item.laba === 'number'
+                        );
+                        
+                        if (isValid) {
+                            // Tambahkan ID jika tidak ada
+                            importedData.forEach(item => {
+                                if (!item.id) {
+                                    item.id = Date.now() + Math.floor(Math.random() * 1000);
+                                }
+                            });
+                            
+                            dataPenjualan = importedData;
+                            localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+                            refreshTabelPenjualan();
+                            refreshLaporan();
+                            alert('Data laporan berhasil diimpor!');
+                        } else {
+                            alert('Format data tidak valid. Pastikan file berisi data laporan yang benar.');
+                        }
+                    } else {
+                        alert('Format data tidak valid. Pastikan file berisi array data laporan.');
+                    }
+                } catch (error) {
+                    alert('Terjadi kesalahan saat mengimpor data: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input file
+        }
+        
+        function exportSemuaData() {
+            const semuaData = {
+                dataStok,
+                dataPelanggan,
+                dataPenjualan,
+                pengaturanToko,
+                exportDate: new Date().toISOString()
+            };
+            
+            const data = JSON.stringify(semuaData, null, 2);
+            downloadFile(data, 'backup-semua-data.json', 'application/json');
+        }
+        
+        function importSemuaData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    // Validasi data
+                    if (importedData.dataStok && importedData.dataPelanggan && importedData.dataPenjualan && importedData.pengaturanToko) {
+                        if (confirm('Import data akan menggantikan semua data yang ada. Apakah Anda yakin?')) {
+                            dataStok = importedData.dataStok;
+                            dataPelanggan = importedData.dataPelanggan;
+                            dataPenjualan = importedData.dataPenjualan;
+                            pengaturanToko = importedData.pengaturanToko;
+                            
+                            localStorage.setItem('dataStok', JSON.stringify(dataStok));
+                            localStorage.setItem('dataPelanggan', JSON.stringify(dataPelanggan));
+                            localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+                            localStorage.setItem('pengaturanToko', JSON.stringify(pengaturanToko));
+                            
+                            refreshTabelStok();
+                            refreshTabelPelanggan();
+                            refreshTabelPenjualan();
+                            refreshLaporan();
+                            updateTampilanToko();
+                            hitungTotalNilaiStok();
+                            
+                            alert('Semua data berhasil diimpor!');
+                        }
+                    } else {
+                        alert('Format data tidak valid. Pastikan file berisi backup data yang lengkap.');
+                    }
+                } catch (error) {
+                    alert('Terjadi kesalahan saat mengimpor data: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input file
+        }
+        
+        // Fungsi utilitas untuk download file
+        function downloadFile(data, filename, type) {
+            const file = new Blob([data], { type: type });
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(file);
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }, 0);
+        }
+        
+        // Fungsi untuk parsing CSV ke format stok
+        function parseCsvToStok(csvText) {
+            const lines = csvText.split('\n');
+            const result = [];
+            
+            // Skip header
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Handle quoted fields with commas
+                const regex = /(".*?"|[^",]+)(?=\s*,|\s*$)/g;
+                const fields = line.match(regex);
+                
+                if (fields && fields.length >= 4) {
+                    // Remove quotes from fields
+                    const cleanFields = fields.map(field => field.replace(/^"|"$/g, ''));
+                    
+                    result.push({
+                        id: Date.now() + i,
+                        nama: cleanFields[0],
+                        hargaEcer: parseInt(cleanFields[1]) || 0,
+                        hargaModal: parseInt(cleanFields[2]) || 0,
+                        stok: parseInt(cleanFields[3]) || 0,
+                        grosir: []
+                    });
+                }
+            }
+            
+            return result;
+        }
+        
+        // Fungsi untuk parsing CSV ke format pelanggan
+        function parseCsvToPelanggan(csvText) {
+            const lines = csvText.split('\n');
+            const result = [];
+            
+            // Skip header
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Handle quoted fields with commas
+                const regex = /(".*?"|[^",]+)(?=\s*,|\s*$)/g;
+                const fields = line.match(regex);
+                
+                if (fields && fields.length >= 3) {
+                    // Remove quotes from fields
+                    const cleanFields = fields.map(field => field.replace(/^"|"$/g, ''));
+                    
+                    result.push({
+                        id: Date.now() + i,
+                        nama: cleanFields[0],
+                        alamat: cleanFields[1],
+                        hp: cleanFields[2]
+                    });
+                }
+            }
+            
+            return result;
+        }
+        
+        // Fungsi untuk parsing CSV ke format laporan
+        function parseCsvToLaporan(csvText) {
+            const lines = csvText.split('\n');
+            const result = [];
+            
+            // Skip header
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Handle quoted fields with commas
+                const regex = /(".*?"|[^",]+)(?=\s*,|\s*$)/g;
+                const fields = line.match(regex);
+                
+                if (fields && fields.length >= 5) {
+                    // Remove quotes from fields
+                    const cleanFields = fields.map(field => field.replace(/^"|"$/g, ''));
+                    
+                    // Parse tanggal
+                    let tanggal = new Date();
+                    try {
+                        // Coba parsing format tanggal Indonesia (DD/MM/YYYY)
+                        const dateParts = cleanFields[0].split('/');
+                        if (dateParts.length === 3) {
+                            tanggal = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
+                        } else {
+                            // Coba parsing format ISO
+                            tanggal = new Date(cleanFields[0]);
+                        }
+                    } catch (e) {
+                        console.error('Error parsing date:', e);
+                    }
+                    
+                    result.push({
+                        id: Date.now() + i,
+                        tanggal: tanggal.toISOString(),
+                        pelanggan: cleanFields[1],
+                        total: parseInt(cleanFields[2]) || 0,
+                        totalModal: parseInt(cleanFields[3]) || 0,
+                        laba: parseInt(cleanFields[4]) || 0,
+                        items: [] // CSV tidak menyimpan detail items
+                    });
+                }
+            }
+            
+            return result;
+        }
+        
+        // Inisialisasi aplikasi
+        function initApp() {
+            // Urutkan data stok berdasarkan nama (A-Z) secara default
+            sortDataStok('nama', 'asc');
+            setActiveSortButton(sortNamaAsc);
+            
+            refreshTabelPelanggan();
+            refreshTabelPenjualan();
+            refreshLaporan();
+            refreshKeranjang();
+            updateTampilanToko();
+            hitungTotalNilaiStok();
+        }
+        
+        // Jalankan aplikasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
